@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101216">
+<title>PLATE RUSH</title>
+<style>
+:root{--bg:#0d1015;--panel:#171c24;--panel2:#202733;--muted:#8793a3;--line:#2c3542;--white:#f4f6f8;--green:#57d69a;--blue:#58a6ff;--purple:#b78aff;--gold:#ffc65c;--red:#ff667d;--cyan:#62e1e8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#263140 0,#111720 42%,#0b0e13 100%);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;pointer-events:auto}button:disabled{opacity:.45;cursor:not-allowed}
+.app{width:min(100%,520px);min-height:100vh;margin:0 auto;padding:0 16px 98px}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 2px 15px;border-bottom:1px solid #ffffff12;position:sticky;top:0;background:#10151deb;backdrop-filter:blur(16px);z-index:5}
+.brand{font-weight:1000;letter-spacing:1.7px;font-size:19px}.sub{font-size:9px;color:var(--muted);letter-spacing:2px;font-weight:800;margin-top:3px}
+.balance{text-align:right}.balance small{display:block;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1px}.balance strong{font-size:17px}
+main{padding-top:18px}.screen{display:none;animation:fade .22s ease}.screen.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.heading{display:flex;justify-content:space-between;align-items:flex-start;margin:3px 0 16px}.heading h1{font-size:17px;margin:0;letter-spacing:1px}.heading p{font-size:11px;color:var(--muted);margin:5px 0 0}
+.pill{font-size:9px;font-weight:900;letter-spacing:1px;padding:7px 9px;border-radius:20px;background:#ffffff0d;color:#b9c3cf;border:1px solid #ffffff12}
+.plate-wrap{padding:16px;border-radius:20px;background:linear-gradient(145deg,#222c39,#131922);border:1px solid #ffffff16;box-shadow:0 18px 45px #0007;margin-bottom:15px;position:relative;overflow:hidden}
+.plate-wrap:before{content:"";position:absolute;inset:-70% -30%;background:linear-gradient(110deg,transparent 42%,#ffffff0a 50%,transparent 58%);transform:translateX(-70%);pointer-events:none}
+.plate-wrap.flash:before{animation:shine .8s ease}@keyframes shine{to{transform:translateX(70%)}}
+.plate{background:linear-gradient(#f7f8f8,#dce1e4);color:#111820;border-radius:10px;padding:11px 12px 9px;box-shadow:inset 0 0 0 2px #ffffff,0 5px 12px #0003}
+.plate-top,.plate-bottom{display:flex;align-items:center;justify-content:space-between;font-size:8px;font-weight:950;letter-spacing:1.3px;color:#303942}
+.plate-main{font-family:Arial,sans-serif;font-weight:1000;font-size:clamp(35px,10vw,49px);letter-spacing:1px;text-align:center;line-height:1.25;white-space:nowrap;margin:5px 0}
+.plate-bottom{font-size:9px;letter-spacing:.5px}.region{font-size:17px;font-weight:1000;margin-left:auto;margin-right:5px}.flag{font-size:13px}
+.rarity-label{text-align:center;margin:12px auto 0;font-size:10px;letter-spacing:1.5px;font-weight:1000}
+.controls,.panel{background:#ffffff08;border:1px solid #ffffff12;border-radius:17px;padding:15px;margin-top:14px}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;gap:12px}.toggle-row b{font-size:11px}.toggle-row p{font-size:10px;color:var(--muted);margin:4px 0 0}
+.switch{width:43px;height:25px;border:0;border-radius:30px;background:#424c59;padding:3px;flex-shrink:0}.switch span{display:block;width:19px;height:19px;border-radius:50%;background:white;transition:.2s}.switch.on{background:#bd783c}.switch.on span{transform:translateX(18px)}
+.primary,.secondary,.danger{width:100%;border:0;border-radius:12px;padding:15px 12px;font-size:12px;font-weight:1000;letter-spacing:.5px;margin-top:12px}
+.primary{background:linear-gradient(135deg,#f6f7f8,#cbd3dc);color:#10151b;box-shadow:0 7px 20px #0003}.secondary{background:#293543;color:#eef3f8;border:1px solid #ffffff14}.danger{background:#45232d;color:#ffb6c1;border:1px solid #ff667d33}
+.status{text-align:center;font-size:9px;color:var(--muted);font-weight:900;letter-spacing:1px;margin:13px 0}
+.rarity-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rarity-item{display:flex;align-items:center;gap:8px;padding:9px;background:#ffffff06;border-radius:10px;font-size:9px;font-weight:850}.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.common{color:#aab3bf}.rare{color:var(--blue)}.epic{color:var(--purple)}.legendary{color:var(--gold)}.mythic{color:var(--red)}.exclusive{color:var(--cyan)}
+.common .dot{background:#aab3bf}.rare .dot{background:var(--blue)}.epic .dot{background:var(--purple)}.legendary .dot{background:var(--gold)}.mythic .dot{background:var(--red)}.exclusive .dot{background:var(--cyan)}
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.action{border:1px solid #ffffff12;background:#202936;border-radius:12px;color:#f2f5f8;padding:13px 8px;font-size:10px;font-weight:950}
+.action small{display:block;color:var(--muted);font-size:9px;font-weight:600;margin-top:5px}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);display:grid;grid-template-columns:repeat(4,1fr);padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:#111720ed;backdrop-filter:blur(18px);border-top:1px solid #ffffff14;z-index:10}
+.nav button{border:0;background:transparent;color:#8994a2;padding:7px 2px;font-size:9px;font-weight:900}.nav button span{display:block;font-size:19px;margin-bottom:4px}.nav button.active{color:#fff}.nav button.active span{filter:drop-shadow(0 0 8px #fff8)}
+.item{display:flex;align-items:center;gap:10px;padding:11px;background:#ffffff08;border:1px solid #ffffff0d;border-radius:13px;margin:9px 0}
+.mini-plate{background:#e5e9ec;color:#111820;padding:8px 9px;border-radius:6px;font-weight:1000;font-size:13px;white-space:nowrap;box-shadow:inset 0 0 0 2px #fff}
+.item-info{min-width:0;flex:1}.item-info b{font-size:10px;display:block}.item-info small{color:var(--muted);font-size:9px;display:block;margin-top:4px}
+.icon-btn{border:1px solid #ffffff18;background:#26313e;color:#fff;border-radius:9px;padding:9px;font-size:11px;font-weight:900}
+.empty{text-align:center;padding:35px 15px;background:#ffffff06;border:1px dashed #ffffff20;border-radius:15px;color:var(--muted)}.empty strong{display:block;color:#e5eaf0;margin:9px 0 4px;font-size:12px}.empty span{font-size:10px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{padding:15px;border-radius:13px;background:#ffffff08;border:1px solid #ffffff10}.stat small{color:var(--muted);font-size:9px;font-weight:800}.stat strong{display:block;font-size:19px;margin-top:7px}
+.toast{position:fixed;top:76px;left:50%;transform:translate(-50%,-12px);background:#e8edf2;color:#111820;padding:11px 15px;border-radius:12px;font-size:11px;font-weight:900;box-shadow:0 8px 30px #0008;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-bg{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:30}.modal-bg.show{display:flex}.modal{width:min(100%,520px);padding:22px 18px calc(22px + env(safe-area-inset-bottom));background:#1b232e;border-radius:22px 22px 0 0;border:1px solid #ffffff1a}.modal h2{font-size:15px;margin:0 0 6px}.modal p{font-size:11px;color:var(--muted);margin:0 0 13px}.modal button{margin-top:8px}
+.note{font-size:9px;color:#778392;line-height:1.5;text-align:center;margin:15px 5px}
+@media(min-width:520px){.app{padding-left:22px;padding-right:22px}}
+</style>
+</head>
+<body>
+<noscript><div style="position:fixed;z-index:9999;inset:0;background:#10151b;color:#fff;padding:28px;font:16px/1.5 system-ui;text-align:center;display:grid;place-items:center">Для игры нужен браузер с JavaScript. Открой этот HTML-файл в Safari или Chrome, а не во встроенном предпросмотре.</div></noscript>
+<div class="app">
+<header>
+  <div><div class="brand">PLATE RUSH</div><div class="sub">НОМЕРНОЙ РЫНОК</div></div>
+  <div class="balance"><small>БАЛАНС</small><strong id="balance">25 000 ₽</strong></div>
+</header>
+<main>
+<section class="screen active" id="screen-spin">
+  <div class="heading"><div><h1>ОТКРЫТИЕ НОМЕРА</h1><p>Собирай редкие комбинации и продавай их</p></div><span class="pill">SEASON 01</span></div>
+  <div class="plate-wrap" id="plateWrap">
+    <div class="plate">
+      <div class="plate-top"><span>РОССИЙСКАЯ ФЕДЕРАЦИЯ</span><span>RUS</span></div>
+      <div class="plate-main" id="plateText">А 000 АА</div>
+      <div class="plate-bottom"><span>PLATE RUSH</span><span class="region" id="plateRegion">77</span><span class="flag">🇷🇺</span></div>
+    </div>
+    <div class="rarity-label" id="rarityLabel">ГОТОВ К ОТКРЫТИЮ</div>
+  </div>
+  <div class="controls">
+    <div class="toggle-row"><div><b>ПРЕМИУМ-КРУТКА</b><p>Повышенные шансы редких комбинаций · 2 000 ₽</p></div><button class="switch" id="premiumSwitch" aria-label="Премиум"><span></span></button></div>
+    <button class="primary" id="spinBtn">✦ КРУТИТЬ · 500 ₽</button>
+    <div class="status" id="spinStatus">КАЖДЫЙ СИМВОЛ ВЫПАДАЕТ ОТДЕЛЬНО</div>
+  </div>
+  <div class="panel"><div class="heading"><div><h1>РЕДКОСТИ</h1><p>Ценность зависит от всей комбинации</p></div></div>
+    <div class="rarity-list">
+      <div class="rarity-item common"><i class="dot"></i>Обычная</div><div class="rarity-item rare"><i class="dot"></i>Редкая</div>
+      <div class="rarity-item epic"><i class="dot"></i>Эпическая</div><div class="rarity-item legendary"><i class="dot"></i>Легендарная</div>
+      <div class="rarity-item mythic"><i class="dot"></i>Мифическая</div><div class="rarity-item exclusive"><i class="dot"></i>Эксклюзивная</div>
+    </div>
+  </div>
+  <div class="action-row" style="margin-top:13px">
+    <button class="action" id="govBtn">🏛 СЛИТЬ В ГОС<small>Моментальный выкуп</small></button>
+    <button class="action" id="listBtn">⚖ НА АУКЦИОН<small>Продажа ботам</small></button>
+  </div>
+  <p class="note">Крутка использует только виртуальную валюту. Это игровая симуляция, не связанная с реальной регистрацией автомобилей.</p>
+</section>
+<section class="screen" id="screen-collection">
+  <div class="heading"><div><h1>МОЯ КОЛЛЕКЦИЯ</h1><p id="collectionCount">0 номеров</p></div><span class="pill">INVENTORY</span></div>
+  <div id="collectionList"></div>
+</section>
+<section class="screen" id="screen-auction">
+  <div class="heading"><div><h1>АУКЦИОН</h1><p>Виртуальные покупатели делают предложения</p></div><span class="pill">BOT MARKET</span></div>
+  <div id="auctionList"></div>
+  <div class="panel"><b style="font-size:11px">ПОСЛЕДНЯЯ СДЕЛКА</b><p id="lastSale" style="font-size:10px;color:var(--muted);margin:8px 0 0">Пока нет продаж</p></div>
+</section>
+<section class="screen" id="screen-profile">
+  <div class="heading"><div><h1>ПРОФИЛЬ ИГРОКА</h1><p>Твоя статистика и прогресс</p></div><span class="pill">PLAYER</span></div>
+  <div class="stat-grid">
+    <div class="stat"><small>БАЛАНС</small><strong id="statBalance">25 000 ₽</strong></div>
+    <div class="stat"><small>ВСЕГО КРУТОК</small><strong id="statSpins">0</strong></div>
+    <div class="stat"><small>ПРОДАЖ</small><strong id="statSales">0</strong></div>
+    <div class="stat"><small>В КОЛЛЕКЦИИ</small><strong id="statCollection">0</strong></div>
+  </div>
+  <button class="danger" id="resetBtn">СБРОСИТЬ ПРОГРЕСС</button>
+  <p class="note">Прогресс сохраняется в памяти браузера на этом устройстве.</p>
+</section>
+</main>
+</div>
+<nav class="nav">
+  <button class="active" data-tab="spin"><span>✦</span>КРУТКА</button>
+  <button data-tab="collection"><span>▦</span>КОЛЛЕКЦИЯ</button>
+  <button data-tab="auction"><span>⚖</span>АУКЦИОН</button>
+  <button data-tab="profile"><span>◉</span>ПРОФИЛЬ</button>
+</nav>
+<div class="toast" id="toast"></div>
+<div class="modal-bg" id="saleModal"><div class="modal">
+  <h2>Продать номер?</h2><p id="modalPlate">Выбери способ продажи</p>
+  <button class="primary" id="modalGov">🏛 СЛИТЬ В ГОС</button>
+  <button class="secondary" id="modalAuction">⚖ ВЫСТАВИТЬ НА АУКЦИОН</button>
+  <button class="secondary" id="modalCancel">ОТМЕНА</button>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+const letters="АВЕКМНОРСТУХ".split("");
+const regions=["77","97","99","177","197","199","777","799","50","90","150","750","66","96","196","02","102","116","178","198","23","123","93","193","54","154","74","174","86","186"];
+const rarities=[
+ {id:"common",name:"ОБЫЧНАЯ",color:"#aab3bf",value:650},
+ {id:"rare",name:"РЕДКАЯ",color:"#58a6ff",value:2000},
+ {id:"epic",name:"ЭПИЧЕСКАЯ",color:"#b78aff",value:7500},
+ {id:"legendary",name:"ЛЕГЕНДАРНАЯ",color:"#ffc65c",value:25000},
+ {id:"mythic",name:"МИФИЧЕСКАЯ",color:"#ff667d",value:100000},
+ {id:"exclusive",name:"ЭКСКЛЮЗИВНАЯ",color:"#62e1e8",value:350000}
+];
+let state={balance:25000,collection:[],lots:[],spins:0,sales:0,lastSale:"Пока нет продаж",current:null};
+let premium=false,spinning=false,selectedId=null;
+function load(){try{const s=JSON.parse(localStorage.getItem("plateRushSave"));if(s)state={...state,...s}}catch(e){}}
+function save(){localStorage.setItem("plateRushSave",JSON.stringify(state));render()}
+function money(n){return Math.round(n).toLocaleString("ru-RU")+" ₽"}
+function rarityOf(roll,p){let cuts=p?[.015,.07,.20,.45,.75]:[.002,.012,.045,.14,.34];let i=cuts.findIndex(x=>roll<x);return rarities[i<0?0:5-i]}
+function makePlate(p){
+ let r=Math.random(),rar=rarityOf(r,p);
+ const pool={
+ exclusive:["001","007","777","888","999"],mythic:["001","111","777","888","999"],
+ legendary:["100","200","300","500","700","900"],epic:["010","101","111","222","333","555","666"],
+ rare:["123","234","321","444","555","777","888"]
+ };
+ let digits=pool[rar.id]?pool[rar.id][Math.floor(Math.random()*pool[rar.id].length)]:String(Math.floor(Math.random()*1000)).padStart(3,"0");
+ let ls=Array.from({length:3},()=>letters[Math.floor(Math.random()*letters.length)]).join("");
+ return {id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),letters:ls,digits,region:regions[Math.floor(Math.random()*regions.length)],rarity:rar.id,created:Date.now()};
+}
+function plateText(p){return `${p.letters[0]} ${p.digits} ${p.letters.slice(1)}`}
+function rarity(p){return rarities.find(r=>r.id===p.rarity)||rarities[0]}
+function value(p){let v=rarity(p).value;if(["77","97","99","777","177","199"].includes(p.region))v*=1.35;return Math.round(v)}
+function govPrice(p){return Math.max(100,Math.round(value(p)*.48))}
+function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2200)}
+function render(){
+ $("balance").textContent=money(state.balance);
+ $("collectionCount").textContent=state.collection.length+" номеров";
+ $("statBalance").textContent=money(state.balance);$("statSpins").textContent=state.spins;
+ $("statSales").textContent=state.sales;$("statCollection").textContent=state.collection.length;
+ $("lastSale").textContent=state.lastSale;
+ $("collectionList").innerHTML=state.collection.length?state.collection.map(p=>itemHTML(p,true)).join(""):empty("Коллекция пуста","Здесь появятся твои номера");
+ $("auctionList").innerHTML=state.lots.length?[...state.lots].reverse().map(l=>`<div class="item"><div style="flex:1"><div class="mini-plate">${plateText(l.plate)} <small>${l.plate.region}</small></div><div class="item-info" style="margin-top:8px"><b class="${rarity(l.plate).id}">${rarity(l.plate).name}</b><small>${l.sold?(l.buyer==="НЕ ПРОДАНО"?"Не нашёлся покупатель":"Покупатель: "+l.buyer):"Ищем покупателя · "+l.left+" сек."}</small><small>Старт: ${money(l.start)}</small></div></div><div style="text-align:right">${l.sold?(l.buyer==="НЕ ПРОДАНО"?`<button class="icon-btn" onclick="returnLot('${l.id}')">Вернуть</button>`:`<b style="font-size:11px;color:var(--green)">Продано</b><small style="display:block;color:var(--muted);font-size:9px">${money(l.bid)}</small>`):`<b style="font-size:15px">${l.left}с</b>`}</div></div>`).join(""):empty("Аукцион пока пуст","Выставь номер из коллекции или после крутки");
+ document.querySelectorAll("[data-sell]").forEach(b=>b.onclick=()=>openSale(b.dataset.sell));
+}
+function empty(a,b){return `<div class="empty">◇<strong>${a}</strong><span>${b}</span></div>`}
+function itemHTML(p,showButton){return `<div class="item"><div class="mini-plate">${plateText(p)} <small>${p.region}</small></div><div class="item-info"><b class="${rarity(p).id}">${rarity(p).name}</b><small>Оценка: ${money(value(p))}</small></div>${showButton?`<button class="icon-btn" data-sell="${p.id}">•••</button>`:""}</div>`}
+function setTab(tab){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id==="screen-"+tab));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+$("premiumSwitch").onclick=()=>{premium=!premium;$("premiumSwitch").classList.toggle("on",premium);$("spinBtn").textContent=`✦ КРУТИТЬ · ${money(premium?2000:500)}`};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function spin(){
+ const cost=premium?2000:500;if(spinning)return;if(state.balance<cost){toast("Недостаточно игровой валюты");return}
+ spinning=true;state.balance-=cost;save();$("spinBtn").disabled=true;$("premiumSwitch").disabled=true;$("govBtn").disabled=true;$("listBtn").disabled=true;
+ $("spinStatus").textContent="ФОРМИРУЕМ КОМБИНАЦИЮ...";
+ const p=makePlate(premium),chars=[p.letters[0],...p.digits.split(""),...p.letters.slice(1).split("")],shown=["·","·","·","·","·","·"];
+ const delays=p.rarity==="exclusive"?[170,250,370,510,740,1050]:p.rarity==="mythic"?[140,210,310,440,620,820]:[85,120,165,220,285,360];
+ for(let i=0;i<6;i++){
+   for(let j=0;j<Math.floor(Math.random()*5)+5;j++){
+     shown[i]=letters[Math.floor(Math.random()*letters.length)];
+     $("plateText").textContent=`${shown[0]} ${shown[1]}${shown[2]}${shown[3]} ${shown[4]}${shown[5]}`;
+     await sleep(delays[i]/5);
+   }
+   shown[i]=chars[i];$("plateText").textContent=`${shown[0]} ${shown[1]}${shown[2]}${shown[3]} ${shown[4]}${shown[5]}`;
+   await sleep(delays[i]);
+ }
+ $("plateRegion").textContent=p.region;$("rarityLabel").textContent=rarity(p).name;$("rarityLabel").style.color=rarity(p).color;
+ $("plateWrap").classList.remove("flash");void $("plateWrap").offsetWidth;$("plateWrap").classList.add("flash");
+ state.current=p;state.collection.unshift(p);state.spins++;state.lastSale="Получен номер "+plateText(p);save();
+ $("spinStatus").textContent="НОМЕР ДОБАВЛЕН В КОЛЛЕКЦИЮ";spinning=false;$("spinBtn").disabled=false;$("premiumSwitch").disabled=false;$("govBtn").disabled=false;$("listBtn").disabled=false;
+ toast("Выпала редкость: "+rarity(p).name);
+}
+$("spinBtn").onclick=spin;
+function openSale(id){selectedId=id;$("modalPlate").textContent="Номер "+plateText(state.collection.find(p=>p.id===id)||state.current)+" · выбери способ продажи";$("saleModal").classList.add("show")}
+function closeSale(){$("saleModal").classList.remove("show");selectedId=null}
+$("modalCancel").onclick=closeSale;
+function getSelected(){return state.collection.find(p=>p.id===selectedId)}
+function sellGov(){
+ let p=getSelected();if(!p)return;let price=govPrice(p);state.collection=state.collection.filter(x=>x.id!==p.id);state.balance+=price;state.sales++;state.lastSale=`ГОС выкупил ${plateText(p)} за ${money(price)}`;closeSale();save();toast("Продано государству за "+money(price));
+}
+function listAuction(){
+ let p=getSelected();if(!p)return;state.collection=state.collection.filter(x=>x.id!==p.id);let start=Math.max(500,Math.round(value(p)*.5));
+ state.lots.push({id:String(Date.now()+Math.random()),plate:p,start,bid:start,left:Math.floor(Math.random()*18)+22,sold:false,buyer:""});closeSale();save();toast("Номер выставлен на аукцион");setTab("auction");
+}
+$("modalGov").onclick=sellGov;$("modalAuction").onclick=listAuction;
+$("govBtn").onclick=()=>{if(!state.current||!state.collection.some(p=>p.id===state.current.id)){toast("Сначала выбей номер");return}openSale(state.current.id)};
+$("listBtn").onclick=()=>{if(!state.current||!state.collection.some(p=>p.id===state.current.id)){toast("Сначала выбей номер");return}openSale(state.current.id)};
+function returnLot(id){let l=state.lots.find(x=>x.id===id);if(!l||!l.sold||l.buyer!=="НЕ ПРОДАНО")return;state.collection.unshift(l.plate);state.lots=state.lots.filter(x=>x.id!==id);save();toast("Номер возвращён в коллекцию")}
+window.returnLot=returnLot;
+function auctionTick(){
+ let changed=false;
+ state.lots.forEach(l=>{
+  if(l.sold)return;l.left--;changed=true;
+  if(l.left<=0){
+   let interested=Math.random()>.28;
+   if(interested){
+    let bid=Math.max(l.start,Math.round(value(l.plate)*(0.65+Math.random()*.6)));
+    let buyer=["VIP_BUYER","REGION_777","NUMBER_HUNTER","PLATE_KING","AUTO_BRO"][Math.floor(Math.random()*5)];
+    let net=bid-Math.round(bid*.05);state.balance+=net;state.sales++;l.bid=bid;l.buyer=buyer;l.sold=true;
+    state.lastSale=`${buyer} купил ${plateText(l.plate)} за ${money(net)} после комиссии 5%`;toast("Бот купил номер · "+money(net));
+   }else{l.sold=true;l.buyer="НЕ ПРОДАНО";state.lastSale=plateText(l.plate)+" не нашёл покупателя";toast("Покупатель не найден — верни номер из аукциона")}
+  }
+ });
+ if(changed)save();
+}
+function reset(){if(!confirm("Точно сбросить весь прогресс?"))return;state={balance:25000,collection:[],lots:[],spins:0,sales:0,lastSale:"Пока нет продаж",current:null};localStorage.removeItem("plateRushSave");$("plateText").textContent="А 000 АА";$("plateRegion").textContent="77";$("rarityLabel").textContent="ГОТОВ К ОТКРЫТИЮ";$("rarityLabel").style.color="";render();toast("Прогресс сброшен")}
+$("resetBtn").onclick=reset;
+load();render();setInterval(auctionTick,1000);
+</script>
+</body>
+</html>
